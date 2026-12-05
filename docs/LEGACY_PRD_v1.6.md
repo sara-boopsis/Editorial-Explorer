@@ -1,6 +1,6 @@
 # Archived historical PRD — v1.6
 
-> This file preserves the original README/PRD snapshot as it existed on main before the v1.14 engineering handoff. It is retained for historical reference only. For current approved product behavior, use [PRODUCT_REQUIREMENTS.md](PRODUCT_REQUIREments.md) (v1.14). Some requirements below have since been superseded by product and design decisions.
+> This file preserves the original README/PRD snapshot as it existed on main before the v1.14 engineering handoff. It is retained for historical reference only. For current approved product behavior, use [PRODUCT_REQUIREMENTS.md](PRODUCT_REQUIREMENTS.md) (v1.14). Some requirements below have since been superseded by product and design decisions.
 
 # Editorial Explorer — Product Requirements Document
 
