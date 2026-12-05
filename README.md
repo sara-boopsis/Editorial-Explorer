@@ -28,7 +28,7 @@ Still pending or not verified:
 - Production Translation, Share Extension, P1 Music Recognition and full app navigation.
 - Rights/terms review for editorial display, translation, excerpting, caching/offline storage, artwork and previews.
 
-The current PRD and handoff docs supersede conflicting older product requirements. Preserve the Phase 0 technical findings; reconcile old technical notes through review rather than deleting evidence.
+The current PRD and handoff docs supersede conflicting older product requirements. The original v1.6 PRD has been preserved at docs/LEGACY_PRD_v1.6.md for historical reference. Preserve Phase 0 technical findings; reconcile old technical notes through review rather than deleting evidence.
 
 ## Run the catalog probe
 Requires a compatible Swift 6 toolchain.
