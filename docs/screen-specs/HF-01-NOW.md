@@ -1,7 +1,8 @@
 # Screen Specification — HF.01 Now
 
 **Feature group:** HF.01 — Now  
-**Status:** Screen-by-screen engineering draft for review  
+**Status:** Screen-by-screen engineering draft for review
+**Product rules:** v1.15 language and translation defaults  
 **Prepared:** 6 December 2026  
 **Platform:** iPhone / native SwiftUI  
 **Design source:** [Interactive Figma Prototype Copy](https://www.figma.com/proto/u88LxWq3XoMzfPB03ypr05/Music-Editorial-App-%E2%80%94-UI-UX-v1.0--Copy-?node-id=149-9923&p=f&viewport=-23%2C-11523%2C0.3&t=8LJDZHDjqVwgEz80-1&scaling=scale-down&content-scaling=fixed&starting-point-node-id=149%3A9923&page-id=0%3A1&show-proto-sidebar=1)  
@@ -126,9 +127,14 @@ Figma frame: HF.01.3, Light `158:10215`; Dark `158:10327`.
 - Editorial title and source attribution remain.
 - Version selector remains available and identifies the selected original official version.
 - The translation control changes from **Translate to Chinese** to **Show Original**.
+- Tapping a different official Editorial version does not automatically translate it. Translation occurs only after the user taps Translate.
+- For the China Mainland market profile, the default official version is Simplified Chinese when available. The default translation target is also Simplified Chinese (zh-Hans), but these are independent values.
+- If the user selects Japanese official Editorial, the Japanese source is displayed as-is. The user must explicitly tap Translate to request Japanese → Simplified Chinese (unless the target was changed in Settings).
 - Status label changes from “Official original · English” to a translation attribution, illustrated in the frame as “AI translation · English → 简体中文”.
 - Article body is shown in Simplified Chinese and preserves paragraph separation.
 - The translated text must be clearly distinguished from Apple official editorial. Do not claim the translation is an Apple-authored version.
+- The default target is market-configured, not inferred from the source language. China Mainland defaults to Simplified Chinese; the user can change the target in Settings.
+- Translation provider routing is selected by market profile behind a service abstraction: Seed for China Mainland; Gemini or OpenAI GPT for international markets. Exact model/provider configuration remains an engineering decision. The interface should show source language and target language, not hard-code a provider name.
 - Show Original restores the exact source editorial version currently selected.
 - If translation fails or is unavailable, preserve the original text and offer a retry/error state; do not replace the original with an empty view.
 - When the user changes the official source version, invalidate or refresh the translation so that translated text cannot accidentally remain tied to the previous source.
@@ -272,7 +278,7 @@ The Figma inventory explicitly provides no-playback and no-editorial states. The
 - [ ] Selector shows language above region/storefront and marks the selected official edition.
 - [ ] Same editorial content is not duplicated solely because storefront differs.
 - [ ] Selecting an official version updates source text and source metadata.
-- [ ] Translate targets the saved Translation Language preference, not a hard-coded UI label.
+- [ ] Translate targets the saved Translation Language preference, not a hard-coded UI label. Selecting an official version alone never starts translation. For China Mainland, the default target is Simplified Chinese; Japanese official text remains Japanese until the user taps Translate.
 - [ ] Show Original restores the exact selected official source.
 - [ ] Translation errors do not hide original text or leave stale translations visible.
 
@@ -291,7 +297,7 @@ The Figma inventory explicitly provides no-playback and no-editorial states. The
 ## 11. Open questions for product/engineering review
 
 1. The Figma no-editorial frame shows “Explore Editorials”, but its destination is not wired in the inspected prototype and is not explicitly specified in the current Now requirements. Confirm or remove this action before implementation.
-2. Confirm the exact approved translated attribution copy. Figma currently uses “AI translation”; the final product should avoid implying a provider or engine that has not been selected.
+2. Confirm the final translated attribution copy. Show source → target language (for example, Japanese → Simplified Chinese) with a generic translated/AI translation label; keep vendor branding out of the UI unless separately approved. The intended routing is Seed for China Mainland and Gemini or OpenAI GPT for international markets.
 3. Confirm the permitted Apple Editorial use, translation, excerpt and cache policies before shipping the article body.
 4. Confirm how the app chooses a track for One-Tap Start Listening and which MusicKit recommendation/selection behaviors are permitted and available. Do not claim that Apple exposes its private taste algorithm.
 5. Confirm whether a short-only editorial should use the same “Official original” content-status treatment or a distinct short-edition label.
