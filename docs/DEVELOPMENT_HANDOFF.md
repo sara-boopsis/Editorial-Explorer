@@ -52,3 +52,10 @@ Given a supported current Apple Music track:
 - Use feature branches and PRs; do not push experiments directly to main.
 - Include acceptance criteria and test evidence with code changes.
 - Treat Figma transitions as UX references, not proof of native capabilities.
+
+
+## Screen-by-screen implementation specifications
+- [HF.01 — Now](screen-specs/HF-01-NOW.md)
+- [HF.02 — Feed](screen-specs/HF-02-FEED.md)
+
+Additional HF screen specifications will be added here as each group is reviewed.
