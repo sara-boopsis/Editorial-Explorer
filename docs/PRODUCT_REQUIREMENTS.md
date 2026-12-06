@@ -54,6 +54,7 @@ Priority definitions: **P0** = core v1; **P1** = after core; **P2** = later enha
 - Start Listening checks MusicKit authorization and playback eligibility, requests native authorization when required, selects an eligible song using available Apple Music recommendations/charts/catalog candidates, and prefers SystemMusicPlayer.shared.
 - Show a concise loading state and prevent duplicate requests. Move to Active Playback only after playback actually starts; then reflect the actual song, artwork, editorial and artwork-derived ambient background where supported.
 - Missing editorial notes must not prevent otherwise eligible playback. Never generate substitute editorial.
+- When the current album has no official editorial, show the HF.01 No Editorial state. Its **Explore Editorials** action navigates to Feed.
 - If full playback is unavailable, offer only an available and permitted preview, clearly labelled and not automatically looped. Keep reading, saving, translation and Feed available after authorization/playback errors.
 
 ### FR-002 — Official Editorial Versions (P0)
@@ -69,6 +70,7 @@ Priority definitions: **P0** = core v1; **P1** = after core; **P2** = later enha
 - Translation is always an explicit user action. Selecting or switching an official Editorial version must **not** automatically trigger translation.
 - Translate the currently selected official editorial into the user's configured Translation Language only after the user taps Translate.
 - For the China Mainland market profile, the default Translation Language is **Simplified Chinese (zh-Hans)**. Users can change the target language in Settings.
+- In the China Mainland market profile, prefer the Simplified Chinese official Editorial version by default when available. If the user selects another official source (e.g. Japanese), show that original version without translating it until the user taps Translate.
 - In other market profiles, use the product-approved market default; do not infer the target from the currently selected official Editorial version. The exact non-China default is a product/configuration decision if not otherwise specified.
 - Clearly distinguish original Apple editorial from translated text. Show source and target languages in the translation attribution.
 - Provide Show Original; preserve source paragraphs and basic formatting.
@@ -128,13 +130,17 @@ Priority definitions: **P0** = core v1; **P1** = after core; **P2** = later enha
 
 ### FR-011 — Language and Title Settings (P0)
 Approved settings:
-1. **App Language** — English and Simplified Chinese for v1.
-2. **Translation Language** — target language for user-requested translation.
+1. **App Language** — on first launch, default to the iOS system language when supported. v1 supports English and Simplified Chinese; if the system language is unsupported, fall back to English. The user may override this in Settings. A saved user override takes precedence over later system-language changes until the user resets it to System Default.
+2. **Translation Language** — target language used only after the user explicitly taps Translate. For the China Mainland market profile, default to Simplified Chinese (zh-Hans); users can change the target in Settings. Other markets use an explicitly configured market default, not the selected source Editorial language.
 3. **Original Music Titles** — display preference for verified original titles.
 
-Do **not** add Preferred Reading Language (redundant with the selector and Translation Language) or Default Editorial Region / Preferred Editorial Storefront as a global setting. Region is selected in the context of an available official editorial version, not as a global reading default.
+The following are independent and are not interchangeable:
+- **App Language** controls interface labels, navigation, Settings and system-facing app copy.
+- **Official Editorial source language** is selected from available Apple-supplied editorial versions. For the China Mainland market profile, prefer the Simplified Chinese official version by default when available. If the user selects Japanese, display the Japanese original as-is.
+- **Translation Language** controls the target only when Translate is tapped. Switching official Editorial versions never automatically translates and never changes the Translation Language. In the China Mainland market profile, the initial target remains Simplified Chinese unless the user changes it in Settings.
+- An internal **Market Profile** may apply defaults and provider routing. Do not add a user-facing Default Editorial Region / Preferred Editorial Storefront setting. Engineering must confirm the approved market signal; do not infer market solely from device language.
 
-Changing App Language must not change the selected editorial source; changing Translation Language must not change original official editorial. Original Music Titles is independent of both.
+Changing App Language must not automatically change the selected official Editorial version or Translation Language. Changing Translation Language must not change the original official Editorial. Original Music Titles is independent of both.
 
 ### FR-012 — Apple Music Authorization and Status (P1)
 - Settings may show authorization/connection status, playback eligibility/subscription status and an **Authorize Apple Music** action.
