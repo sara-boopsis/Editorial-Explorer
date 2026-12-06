@@ -2,6 +2,7 @@
 
 **Feature group:** HF.01 — Now  
 **Status:** Screen-by-screen engineering draft for review
+**Product rules:** v1.15 language and translation defaults
 **Product rules:** v1.15 language and translation defaults  
 **Prepared:** 6 December 2026  
 **Platform:** iPhone / native SwiftUI  
@@ -91,8 +92,7 @@ Figma frame: HF.01.5, Light `160:10981`; Dark `160:11057`.
 - Replaces selector, translation and article body with a centered no-editorial message:
   - “No Editorial Available”
   - “No official album notes were found for this album.”
-- The Figma frame also shows an **Explore Editorials** text action beneath the message.
-- Important: the Explore Editorials action is visible in the Figma frame, but the inspected HF.01.5 frame has no wired Prototype reaction for it. The current v1.14 product spec does not explicitly define its destination. Confirm the intended destination before implementing; do not guess or invent a route.
+- The Figma frame also shows an **Explore Editorials** text action beneath the message. Its approved destination is **Feed**. Implement it as navigation to the Feed tab.
 - No generated or inferred editorial copy should be used to fill this state.
 
 ## 3. Editorial version selector
@@ -127,6 +127,9 @@ Figma frame: HF.01.3, Light `158:10215`; Dark `158:10327`.
 - Editorial title and source attribution remain.
 - Version selector remains available and identifies the selected original official version.
 - The translation control changes from **Translate to Chinese** to **Show Original**.
+- Changing the selected official Editorial version never automatically starts translation.
+- For the China Mainland market profile, prefer Simplified Chinese official Editorial by default when available. If the user selects Japanese official Editorial, show Japanese original text unchanged until Translate is explicitly tapped.
+- The default Translation Language for the China Mainland profile is Simplified Chinese (zh-Hans), independently stored from the official source language and editable in Settings.
 - Tapping a different official Editorial version does not automatically translate it. Translation occurs only after the user taps Translate.
 - For the China Mainland market profile, the default official version is Simplified Chinese when available. The default translation target is also Simplified Chinese (zh-Hans), but these are independent values.
 - If the user selects Japanese official Editorial, the Japanese source is displayed as-is. The user must explicitly tap Translate to request Japanese → Simplified Chinese (unless the target was changed in Settings).
@@ -134,6 +137,7 @@ Figma frame: HF.01.3, Light `158:10215`; Dark `158:10327`.
 - Article body is shown in Simplified Chinese and preserves paragraph separation.
 - The translated text must be clearly distinguished from Apple official editorial. Do not claim the translation is an Apple-authored version.
 - The default target is market-configured, not inferred from the source language. China Mainland defaults to Simplified Chinese; the user can change the target in Settings.
+- Translation is user-initiated only. A version-selection event updates the source and clears/invalidates any old translation; it does not invoke a provider.
 - Translation provider routing is selected by market profile behind a service abstraction: Seed for China Mainland; Gemini or OpenAI GPT for international markets. Exact model/provider configuration remains an engineering decision. The interface should show source language and target language, not hard-code a provider name.
 - Show Original restores the exact source editorial version currently selected.
 - If translation fails or is unavailable, preserve the original text and offer a retry/error state; do not replace the original with an empty view.
@@ -195,7 +199,7 @@ The Library save is attached to the canonical album/music item. Switching from E
 | Translate | Translate selected official text into Translation Language | Show translated attribution and Show Original |
 | Show Original | Restore the selected official source | Do not reset the selected storefront/version |
 | Start Listening | Request/perform eligible one-tap start flow | Authorization/eligibility/loading/error handling; see FR-001 |
-| Explore Editorials | Destination not confirmed in inspected prototype | Product owner must confirm route before implementing |
+| Explore Editorials (No Editorial state) | Navigate to Feed | Approved product decision; use the standard Feed tab route |
 
 ### Prototype verification notes
 In the inspected Prototype Copy:
@@ -296,7 +300,7 @@ The Figma inventory explicitly provides no-playback and no-editorial states. The
 
 ## 11. Open questions for product/engineering review
 
-1. The Figma no-editorial frame shows “Explore Editorials”, but its destination is not wired in the inspected prototype and is not explicitly specified in the current Now requirements. Confirm or remove this action before implementation.
+1. The Explore Editorials destination is Feed; the Figma hotspot may need a prototype connection, but the production route is specified.
 2. Confirm the final translated attribution copy. Show source → target language (for example, Japanese → Simplified Chinese) with a generic translated/AI translation label; keep vendor branding out of the UI unless separately approved. The intended routing is Seed for China Mainland and Gemini or OpenAI GPT for international markets.
 3. Confirm the permitted Apple Editorial use, translation, excerpt and cache policies before shipping the article body.
 4. Confirm how the app chooses a track for One-Tap Start Listening and which MusicKit recommendation/selection behaviors are permitted and available. Do not claim that Apple exposes its private taste algorithm.
