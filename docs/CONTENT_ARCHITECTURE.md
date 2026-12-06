@@ -76,7 +76,7 @@ Recommended service boundaries:
 - CatalogEditionResolver — maps the canonical item to available storefront editions using Apple catalog IDs and evidence.
 - EditorialVersionResolver — fetches and validates available official editorial versions and records locale/source-language uncertainty.
 - MusicKitService — authorization, subscription capabilities, catalog queries, currently playing item and playback eligibility.
-- TranslationService — supported target languages, translation request/cancellation and stale-result prevention.
+- TranslationService / TranslationProvider — explicit user-triggered translation, supported target languages, request/cancellation, stale-result prevention and market-based provider routing (Seed for China Mainland; Gemini or OpenAI GPT for international markets). Keep vendor APIs behind adapters so providers can change without modifying UI or feature logic.
 - LibraryManager — canonical item-level save/remove and local persistence.
 - ShareImportService — validates Apple Music URLs and receives Share Extension handoff.
 - RecognitionService — P1 ShazamKit integration; keep separate from core catalog resolution.
@@ -85,7 +85,20 @@ Recommended service boundaries:
 
 Prefer dependency-injected protocols and fixture-backed tests so UI templates can be developed before live Apple Music integration is available.
 
-## 5. Personalized Editorial Feed
+## 5. Language defaults and translation routing
+
+Treat three concepts independently:
+- **App Language:** defaults to supported iOS system language on first launch; Settings override persists until reset to System Default.
+- **Official Editorial source language:** chosen from available Apple official versions. For the China Mainland market profile, prefer Simplified Chinese when available. Choosing Japanese or another source displays that original version as-is.
+- **Translation Language:** target only when the user explicitly taps Translate. In the China Mainland market profile, default to Simplified Chinese (zh-Hans), editable in Settings. Switching the official source does not auto-translate and does not change this target.
+
+### Provider routing
+- China Mainland market: Seed provider.
+- International markets: Gemini or OpenAI GPT provider, selected through configuration.
+- Implement a provider-neutral TranslationProvider interface and separate adapters/configuration. Do not embed provider names in UI strings or business rules. Exact model IDs, endpoints, secrets and fallback policy are engineering/security decisions.
+- Before transmitting Apple editorial text to a third-party provider, validate content-use permission, privacy notice, regional data handling, data retention and provider terms. Do not send text until these checks are approved.
+
+## 6. Personalized Editorial Feed
 
 Use Apple's public MusicKit personal-recommendations capability where available and authorized. The app does **not** receive Apple's private taste-model weights or internal algorithm. It receives recommendation resources that Apple exposes to the app.
 
@@ -107,7 +120,7 @@ Personalized recommendations must not be a hard dependency for Feed. When unavai
 ### Privacy and data minimization
 Do not attempt to reconstruct Apple's private taste model. Request only the supported recommendation data needed for the feature. Do not collect or persist extra listening-history data unless a specific approved feature requires it and the user has appropriate notice/controls. Any first-party ranking based on in-app reading or saves is a separate future feature and should be evaluated for privacy and product value.
 
-## 6. Update model: content, configuration and app releases
+## 7. Update model: content, configuration and app releases
 
 Separate three update classes:
 
@@ -134,7 +147,7 @@ Examples: new UI templates, new interactions, new native capabilities, data mode
 - These require source-code changes, testing, signing and normally an App Store/TestFlight app update.
 - A configuration update cannot create a new native capability that is not present in the installed app.
 
-## 7. Backend recommendation
+## 8. Backend recommendation
 
 ### Initial release: native and local-first
 Keep the first implementation primarily on-device:
@@ -155,7 +168,7 @@ Potential future reasons:
 
 Before adding a backend, define ownership, data minimization, security, retention, cost and Apple terms implications. A CMS and remote configuration are separate capabilities; neither should be assumed necessary just because the app has content.
 
-## 8. Suggested implementation sequence
+## 9. Suggested implementation sequence
 
 1. **Phase 0 (current):** complete real-device MusicKit/catalog validation, editorial coverage/equivalence checks and rights review.
 2. **App foundation:** define canonical MusicItem, catalog-edition mapping, navigation context, service protocols and fixture-backed view models.
@@ -166,7 +179,7 @@ Before adding a backend, define ownership, data minimization, security, retentio
 7. **P1:** add ShazamKit Recognition as a separate input source that resolves into the same canonical item and templates.
 8. **Future operations:** evaluate Remote Config/CMS only after real operating needs emerge.
 
-## 9. Architecture acceptance criteria
+## 10. Architecture acceptance criteria
 
 - One album template can render different albums from different Apple Catalog IDs without album-specific UI code.
 - One playlist template can render different playlists.
@@ -174,10 +187,12 @@ Before adding a backend, define ownership, data minimization, security, retentio
 - Search, Now, Feed, Library, Share Extension and Recognition reuse the same resolution and reading services where appropriate.
 - Search and Recognition entry contexts preserve their distinct back/tab behavior while sharing album presentation.
 - Personal recommendations are used only when supported and authorized; Feed still works through fallback sources.
+- App Language, official source language and Translation Language remain independent. Mainland defaults are applied without automatically translating when a user changes official source.
+- Translation provider routing can change by market/configuration without changing the reader UI or domain model.
 - Content refresh does not require a binary app update, while new native behavior is correctly treated as an app release.
 - Rights constraints and cache policy are explicit in service boundaries and tests.
 
-## 10. Open technical questions
+## 11. Open technical questions
 - Which Apple recommendation resource types and relationships are returned for target accounts/storefronts, and what proportion resolve to eligible official editorial?
 - What stable evidence is available for cross-storefront album equivalence, especially remasters and alternate editions?
 - Which editorial fields can be safely displayed, excerpted, translated and cached under applicable terms?
