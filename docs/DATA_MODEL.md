@@ -8,7 +8,16 @@ This is a product-facing proposal, not a claim that these models already exist i
 - **EditorialVersion:** associated catalog edition, source language (verified or unknown), notes coverage (standard, short-only, absent), content source and fetch metadata. Store body only where rights permit.
 - **TranslationView:** derived text tied to one exact EditorialVersion and target language; label as translation, not Apple official copy. Invalidate when source version changes.
 - **SavedItem:** one local unique record per canonical album/playlist, save timestamp and optional last-read reference. This is the Library identity; it is not one record per regional version.
-- **UserPreferences:** app interface language, translation language, Original Music Titles preference and accessibility/display preferences approved for v1.
+- **UserPreferences:** app interface language mode (system default or explicit override), optional app-language override, translation target language, Original Music Titles preference and accessibility/display preferences approved for v1.
+- **MarketProfile:** internal market-default/routing context (e.g. China Mainland vs international), derived from an explicitly approved product signal. This is not a user-facing Default Editorial Region preference.
+
+## Language and provider preferences
+- App interface language defaults to the supported iOS system language on first launch. A user-selected Settings override persists until reset to System Default.
+- Official Editorial source language, App Language and Translation Language are three separate values.
+- China Mainland market default: prefer Simplified Chinese official Editorial when available; default Translation Language to Simplified Chinese (zh-Hans).
+- Switching the official source version (e.g. to Japanese) does not start translation or change Translation Language. Translation requires an explicit Translate action.
+- Translation target can be changed in Settings; changing it does not mutate the original source version.
+- Provider routing is market-based and hidden behind TranslationService/TranslationProvider: Seed for China Mainland; Gemini or OpenAI GPT for international deployment. Exact model IDs and fallback rules are configurable engineering decisions.
 
 ## Identity rules
 1. Album IDs may differ by storefront. Resolve equivalence conservatively; title alone is insufficient for ambiguous deluxe, clean, remastered or reissued editions.
@@ -20,7 +29,7 @@ This is a product-facing proposal, not a claim that these models already exist i
 ## Service boundaries
 - MusicKitService: authorization, subscription, catalog and playback eligibility.
 - EditorialService: regional edition discovery, equivalence and official note fetch.
-- TranslationService: supported language pairs, request/cancel, source/target tracking.
+- TranslationService / TranslationProvider: explicit user-triggered translation, supported language pairs, request/cancel, source/target tracking, market-based provider routing (Seed domestically; Gemini or GPT internationally), privacy and rights checks.
 - LibraryService: canonical save/remove and retrieval.
 - ShareImportService: validated Apple Music URL parsing and App Group handoff.
 - RecognitionService (P1): ShazamKit recognition and result mapping.
