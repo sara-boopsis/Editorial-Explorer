@@ -3,10 +3,16 @@
 ## Primary tabs
 Now, Feed, Library and Search are the four bottom tabs. Settings opens from the upper-right profile/person control.
 
+## Language defaults
+- App interface language follows the supported iOS system language on first launch (English or Simplified Chinese); unsupported system languages fall back to English. A Settings override persists until reset to System Default.
+- In the China Mainland market profile, the default official Editorial source is Simplified Chinese when available. If the user selects Japanese or another official source, display that source unchanged.
+- The China Mainland default Translation Language is Simplified Chinese (zh-Hans). Changing the official source never triggers translation; the user must tap Translate. Translation Language is independently changeable in Settings.
+- Translation providers route by market: Seed for China Mainland; Gemini or OpenAI GPT for international markets. Keep providers behind a service abstraction; validate content rights and data handling before sending editorial text to a provider.
+
 ## Now
 - Cold launch with confirmed active Apple Music playback -> Now.
 - No active playback, paused, unavailable playback or authorization denied -> Feed on cold launch.
-- In Now's no-playback state, Start Listening requests/uses MusicKit and only moves to Active Playback after playback succeeds.
+- In Now's no-playback state, Start Listening requests/uses MusicKit and only moves to Active Playback after playback succeeds. In the No Editorial state, Explore Editorials routes to Feed.
 - Track changes update the current item without forcing a tab change after the user navigates elsewhere.
 
 ## Search
