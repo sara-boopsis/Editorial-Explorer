@@ -14,10 +14,12 @@
 Use the interactive Prototype Copy link for click-through review. It is separate from the original Figma source file.
 
 ## Critical reconciliation with older specs
-Older repository documents describe per-regional-version bookmarks, Preferred Reading Language, Preferred Editorial Storefront and more extensive in-app playback controls. These are not the approved current UX decisions. Follow v1.14:
+Older repository documents describe per-regional-version bookmarks, Preferred Reading Language, Preferred Editorial Storefront and more extensive in-app playback controls. These are not the approved current UX decisions. Follow v1.15:
 - Save one canonical album or playlist, not one save per language/storefront edition.
 - Version selector hierarchy is language first, region second.
-- App Language, Translation Language and Original Music Titles are the approved settings; no Preferred Reading Language or Default Editorial Region.
+- App Language defaults to supported system language, with a persistent Settings override; Translation Language and Original Music Titles are independent settings. No Preferred Reading Language or user-facing Default Editorial Region.
+- China Mainland defaults to Simplified Chinese official Editorial when available and Simplified Chinese translation target. Selecting Japanese official text does not auto-translate; Translate must be tapped. Translation target is independently configurable in Settings.
+- Translation provider routing: Seed for China Mainland; Gemini or OpenAI GPT internationally. Keep this behind a provider abstraction and validate rights/privacy before sending editorial text to third parties.
 - Playback UI is Play/Pause and actual state only; advanced player controls remain in Apple Music/iOS.
 - Recognition-origin Album Detail has its own navigation context and returns to Recognition Ready.
 
