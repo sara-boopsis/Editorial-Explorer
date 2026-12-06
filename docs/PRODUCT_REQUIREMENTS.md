@@ -1,13 +1,13 @@
 # Editorial Explorer — Product Requirements Document
 
 **Product:** Editorial Explorer  
-**PRD version:** v1.14 (engineering sync of Notion v1.13 plus decisions confirmed on 6 December 2026)  
+**PRD version:** v1.15 (engineering sync of Notion v1.13 plus decisions confirmed on 6 December 2026)  
 **Platform:** Native iOS | **Status:** Planning / Phase 0 validation | **Release target:** App Store  
 **Source PRD:** https://app.notion.com/p/Editorial-Explorer-Product-Requirements-Document-42ca1cfb821c8035ac0ef2efbc5aecf8  
 **Figma source:** https://www.figma.com/design/HSuLU7wJkQs9ehJbeuj88Z/Music-Editorial-App-%E2%80%94-UI-UX-v1.0  
 **Interactive prototype copy:** https://www.figma.com/proto/u88LxWq3XoMzfPB03ypr05/Music-Editorial-App-%E2%80%94-UI-UX-v1.0--Copy-?node-id=149-9923&p=f&viewport=-23%2C-11523%2C0.3&t=8LJDZHDjqVwgEz80-1&scaling=scale-down&content-scaling=fixed&starting-point-node-id=149%3A9923&page-id=0%3A1&show-proto-sidebar=1
 
-> This version preserves the scope and roadmap in Notion v1.13 while reconciling decisions confirmed during design review on 6 December 2026. Where an older document or code comment conflicts with the decisions below, this v1.14 document is the current product-facing source of truth, subject to technical feasibility and rights validation.
+> This version preserves the scope and roadmap in Notion v1.13 while reconciling decisions confirmed during design review on 6 December 2026. Where an older document or code comment conflicts with the decisions below, this v1.15 document is the current product-facing source of truth, subject to technical feasibility and rights validation.
 
 ## 1. Product overview
 
@@ -17,7 +17,8 @@ Editorial Explorer is a multilingual native iOS companion for Apple Music. It he
 
 ### Goals and initial success metrics
 - Make official editorial content easier to discover and read across supported storefronts.
-- Let users choose an app interface language independently from the translation target.
+- Default the app interface language to the iOS system language on first launch, while allowing a persistent user override in Settings.
+- Keep interface language, official Editorial source language and translation target language independent.
 - Connect currently playing music with its corresponding editorial when Apple Music data permits.
 - Provide editorial-first discovery through Now, Feed, Library and Search.
 - Initial targets: 1,000 WAU within three months of MVP release; 30% 7-day retention; three editorial reads per active user per week; 30% translation use followed by continued reading.
@@ -65,11 +66,16 @@ Priority definitions: **P0** = core v1; **P1** = after core; **P2** = later enha
 - Availability and display are subject to Apple API behavior and applicable content-use rights.
 
 ### FR-003 — Editorial Translator (P0)
-- Translate the currently selected official editorial into the user's Translation Language setting.
-- Clearly distinguish original Apple editorial from translated text.
+- Translation is always an explicit user action. Selecting or switching an official Editorial version must **not** automatically trigger translation.
+- Translate the currently selected official editorial into the user's configured Translation Language only after the user taps Translate.
+- For the China Mainland market profile, the default Translation Language is **Simplified Chinese (zh-Hans)**. Users can change the target language in Settings.
+- In other market profiles, use the product-approved market default; do not infer the target from the currently selected official Editorial version. The exact non-China default is a product/configuration decision if not otherwise specified.
+- Clearly distinguish original Apple editorial from translated text. Show source and target languages in the translation attribution.
 - Provide Show Original; preserve source paragraphs and basic formatting.
-- Handle unsupported pairs, model downloads, cancellation and errors without hiding the original.
-- Discard stale translation results when the user changes the official source version.
+- Handle unsupported pairs, provider/network errors, cancellation and translation-service unavailability without hiding the original.
+- Discard or invalidate a translation when the selected official source version changes. A new translation requires another explicit user action.
+- Provider routing: China Mainland market uses the Seed translation provider; international market uses a configurable Gemini or OpenAI GPT provider. Keep provider choice behind a TranslationProvider abstraction, not in screen/UI logic. Exact model IDs, API products and routing/fallback configuration require engineering/security validation.
+- Do not send editorial text to a third-party provider until the product has verified that the proposed translation/display use is permitted and the privacy/data-handling approach is approved.
 - Translation must not add facts or alter editorial intent. Confirm that the proposed display/translation use is permitted before release.
 
 ### FR-004 — Original Music Titles (P0; data availability to be verified)
@@ -250,4 +256,4 @@ An API response is not proof of rights to independently display, transform, cach
 
 ## 11. Change log
 - **v1.13 (5 Dec 2026):** source Notion PRD; included One-Tap Start Listening, immersive Feed with inline continuous reading, explicit playback, Share Extension and current launch behavior.
-- **v1.14 (6 Dec 2026):** English engineering sync. Reconciled later approved design decisions: canonical album/playlist saving rather than per-version saves; removed Preferred Reading Language and Default Editorial Region; language-first selector; Share Extension Translate control; read-only Apple Music status rows; and separate Recognition-origin Album Detail navigation.
+- **v1.15 (6 Dec 2026):** English engineering sync. Reconciled later approved design decisions: canonical album/playlist saving rather than per-version saves; removed Preferred Reading Language and Default Editorial Region; language-first selector; Share Extension Translate control; read-only Apple Music status rows; and separate Recognition-origin Album Detail navigation.
