@@ -3,7 +3,7 @@
 A native iOS Apple Music editorial companion app.
 
 ## Current product and design references
-- **Current English PRD:** [docs/PRODUCT_REQUIREMENTS.md](docs/PRODUCT_REQUIREMENTS.md) — v1.14 engineering sync
+- **Current English PRD:** [docs/PRODUCT_REQUIREMENTS.md](docs/PRODUCT_REQUIREMENTS.md) — v1.15 engineering sync
 - **Developer handoff:** [docs/DEVELOPMENT_HANDOFF.md](docs/DEVELOPMENT_HANDOFF.md)
 - **Current product spec index:** [docs/PRODUCT_SPEC.md](docs/PRODUCT_SPEC.md)
 - **Figma source design:** https://www.figma.com/design/HSuLU7wJkQs9ehJbeuj88Z/Music-Editorial-App-%E2%80%94-UI-UX-v1.0
